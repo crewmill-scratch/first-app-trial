@@ -1,0 +1,144 @@
+version: 1
+product:
+  repo: crewmill-scratch/first-app-trial
+  name: Crewmill
+  base: main
+  inputScript: scripts/ci/factory-input.ts
+  queueChecks:
+    - Factory CI result
+  mergeQueue:
+    bot: mergify[bot]
+    branchPrefix: mergify/merge-queue/
+    variable: MERGE_QUEUE
+    value: mergify
+builderSeats:
+  - role: platform
+    slots: 3
+  - role: backend
+    slots: 3
+factoryJobPrefix: io.github.aminry.crewmill.
+review:
+  exempt:
+    - source: ^docs\/
+      flags: ""
+    - source: \.md$
+      flags: ""
+    - source: ^scripts\/factory\/(?:.+\/)?test\/
+      flags: ""
+    - source: ^scripts\/factory\/.+\.test\.ts$
+      flags: ""
+    - source: ^scripts\/factory\/(?:landings|status)\.ts$
+      flags: ""
+    - source: ^scripts\/factory\/dashboard\/src\/(?:format|model|types)\.ts$
+      flags: ""
+    - source: ^scripts\/factory\/dashboard\/public\/icon[\w-]*\.png$
+      flags: ""
+  scriptReadMarkdown:
+    - AGENTS.md
+    - CLAUDE.md
+  policy:
+    maxRounds: 2
+    default:
+      - g6
+    defaultRisk:
+      - g6
+    classes:
+      - name: trial-pass
+        paths:
+          - source: ^trial-pass[.]txt$
+            flags: ""
+        gates: []
+factory:
+  repo: crewmill-scratch/first-app-trial
+  label: Crewmill
+  base: main
+  reviewerLogin: aminry
+  reviewers:
+    g5:
+      name: G5
+      header:
+        source: "^\\s*### G5 (?:scoped )?(?:review|re-review|re-check|re-confirm|re-approve|re-approval) of #(?<number>\\d+) at (?<sha>[0-9a-f]{40})"
+        flags: ""
+      verdict:
+        approves:
+          source: ^APPROVE$
+          flags: ""
+        word:
+          source: \*\*(APPROVE|CHANGES|WITHDRAWN)
+          flags: ""
+    g6:
+      name: G6
+      header:
+        source: ^\s*(?:g6-approved|g6-(?<negative>changes|withdrawn)) (?<sha>[0-9a-f]{40})\b
+        flags: ""
+  requiredChecks:
+    - name: Factory CI result
+      app:
+        id: 15368
+        slug: github-actions
+  mergeMethod: squash
+  holdLabel: hold
+  mergeQueue:
+    bot: mergify[bot]
+    branchPrefix: mergify/merge-queue/
+    variable: FACTORY_MERGE_QUEUE
+    value: mergify
+    freezeVariable: FACTORY_MERGE_QUEUE_FREEZE
+  gateCheck:
+    name: Review gates
+    app:
+      id: 1
+      slug: trial-gates-859-b17048
+    workflow: review-gates.yml
+    environment: review-gates
+  landing:
+    issueRepo: crewmill-scratch/first-app-trial
+    fixLine:
+      source: "^Fixes: issue ([1-9]\\d*)$"
+      flags: ""
+task:
+  prefix: cm
+  areas: docs/notes/README.md
+  waveOrder:
+    - factory
+  capabilities:
+    - name: ci-host-access
+      label: needs:host
+      slots:
+        - platform-a
+usage:
+  secondSessionMarginPct: 0
+workKinds:
+  default: feature
+  rules:
+    - kind: flaky
+      labels:
+        - flaky
+    - kind: bug
+      labels:
+        - bug
+    - kind: docs
+      labels:
+        - docs
+      paths:
+        - source: ^(?:docs/|README\.md$|AGENTS\.md$|CLAUDE\.md$)
+          flags: ""
+        - source: \.md$
+          flags: i
+      pathsMatch: all
+    - kind: CSS/visual
+      labels:
+        - css
+        - visual
+      paths:
+        - source: \.(?:css|scss|svg|png)$
+          flags: i
+    - kind: CI/tooling
+      labels:
+        - ci
+        - tooling
+      paths:
+        - source: ^(?:\.github/|scripts/ci/|package\.json$|pnpm-lock\.yaml$|tsconfig.*\.json$|eslint\.config\.)
+          flags: ""
+ops:
+  fleetSpendReport: fleet/spend.json

@@ -1,0 +1,4 @@
+queue_rules:
+  - name: trial
+    queue_conditions:
+      - check-success = @trial-gates-859-b17048/Review gates

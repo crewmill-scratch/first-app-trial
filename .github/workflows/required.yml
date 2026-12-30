@@ -1,0 +1,12 @@
+name: Trial required check
+on: pull_request
+permissions: {}
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    name: Factory CI result
+    steps:
+      - name: Require a disposable branch targeting main
+        if: github.base_ref != 'main' || github.event.pull_request.head.repo.full_name != github.repository
+        run: exit 1
+      - run: echo 'Isolated rehearsal'
