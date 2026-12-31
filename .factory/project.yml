@@ -87,7 +87,7 @@ factory:
   gateCheck:
     name: Review gates
     app:
-      id: 1
+      id: 6476185
       slug: trial-gates-859-b17048
     workflow: review-gates.yml
     environment: review-gates
